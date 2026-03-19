@@ -14,19 +14,23 @@ function Board({
   statusLabel,
   resultLabel,
   turnLabel,
-  humanPlayer,
-  aiPlayer,
+  primaryLabel,
+  primaryPlayer,
+  secondaryLabel,
+  secondaryPlayer,
   aiThinkingLabel,
   isAiThinking,
+  playingHint,
 }) {
   const winningSet = new Set(winningLine ?? [])
+
   const footerMessage = !gameStarted
     ? 'Pulsa Iniciar para habilitar la partida.'
     : resultLabel
       ? 'La partida ha terminado. Usa Reiniciar para comenzar una nueva ronda.'
       : aiThinkingLabel
-      ? aiThinkingLabel
-      : 'Haz tu movimiento y la IA respondera automaticamente segun la dificultad elegida.'
+        ? aiThinkingLabel
+        : playingHint
 
   return (
     <section className="rounded-[2rem] border border-white/10 bg-slate-900/65 p-4 shadow-[0_24px_90px_rgba(0,0,0,0.3)] backdrop-blur xl:p-5">
@@ -40,10 +44,10 @@ function Board({
 
         <div className="flex flex-wrap gap-1.5 text-xs sm:text-sm">
           <span className="rounded-full border border-emerald-300/20 bg-emerald-400/10 px-2.5 py-1 text-emerald-100">
-            Humano: {humanPlayer}
+            {primaryLabel}: {primaryPlayer}
           </span>
           <span className="rounded-full border border-amber-300/20 bg-amber-400/10 px-2.5 py-1 text-amber-100">
-            IA: {aiPlayer}
+            {secondaryLabel}: {secondaryPlayer}
           </span>
         </div>
       </div>
@@ -62,20 +66,18 @@ function Board({
 
         <div className="grid items-center gap-3 lg:grid-cols-[320px_minmax(0,460px)_320px] lg:justify-center">
           <div
-            className={`grid gap-3 rounded-[1.7rem] border border-white/10 bg-slate-900/55 p-3 shadow-[0_20px_70px_rgba(0,0,0,0.25)] backdrop-blur transition lg:self-center lg:justify-self-start ${
-              showResultModal ? 'pointer-events-none opacity-0' : 'opacity-100'
-            }`}
+            className={`grid gap-3 rounded-[1.7rem] border border-white/10 bg-slate-900/55 p-3 shadow-[0_20px_70px_rgba(0,0,0,0.25)] backdrop-blur transition lg:self-center lg:justify-self-start ${showResultModal ? 'pointer-events-none opacity-0' : 'opacity-100'
+              }`}
           >
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={onStart}
                 disabled={gameStarted}
-                className={`rounded-full px-4 py-2 text-sm font-semibold backdrop-blur transition ${
-                  gameStarted
+                className={`rounded-full px-4 py-2 text-sm font-semibold backdrop-blur transition ${gameStarted
                     ? 'cursor-not-allowed border border-white/10 bg-white/5 text-slate-500'
                     : 'border border-emerald-300/35 bg-emerald-300/12 text-emerald-50 hover:border-emerald-200/60 hover:bg-emerald-300/18'
-                }`}
+                  }`}
               >
                 Iniciar
               </button>
@@ -84,28 +86,26 @@ function Board({
                 type="button"
                 onClick={onRestart}
                 disabled={!gameStarted}
-                className={`rounded-full px-4 py-2 text-sm font-semibold backdrop-blur transition ${
-                  !gameStarted
+                className={`rounded-full px-4 py-2 text-sm font-semibold backdrop-blur transition ${!gameStarted
                     ? 'cursor-not-allowed border border-white/10 bg-white/5 text-slate-500'
                     : 'border border-amber-300/35 bg-amber-300/12 text-amber-50 hover:border-amber-200/60 hover:bg-amber-300/18'
-                }`}
+                  }`}
               >
                 Reiniciar
               </button>
             </div>
 
             <div
-              className={`rounded-2xl px-3.5 py-2.5 text-xs backdrop-blur sm:text-sm ${
-                !gameStarted
+              className={`rounded-2xl px-3.5 py-2.5 text-xs backdrop-blur sm:text-sm ${!gameStarted
                   ? 'border border-white/8 bg-slate-950/55 text-slate-300'
                   : isAiThinking
-                  ? 'border border-amber-300/20 bg-amber-300/10 text-amber-50'
-                  : resultLabel
-                    ? 'border border-cyan-300/15 bg-cyan-300/8 text-cyan-50'
-                    : 'border border-white/8 bg-slate-950/55 text-slate-300'
-              }`}
+                    ? 'border border-amber-300/20 bg-amber-300/10 text-amber-50'
+                    : resultLabel
+                      ? 'border border-cyan-300/15 bg-cyan-300/8 text-cyan-50'
+                      : 'border border-white/8 bg-slate-950/55 text-slate-300'
+                }`}
             >
-              <p className={isAiThinking ? 'font-medium animate-pulse' : ''}>{footerMessage}</p>
+              <p className={isAiThinking ? 'animate-pulse font-medium' : ''}>{footerMessage}</p>
             </div>
           </div>
 
@@ -152,15 +152,13 @@ function Board({
           </div>
 
           <div
-            className={`grid gap-3 transition lg:self-center lg:justify-self-start ${
-              showResultModal ? 'pointer-events-none opacity-0' : 'opacity-100'
-            }`}
+            className={`grid gap-3 transition lg:self-center lg:justify-self-start ${showResultModal ? 'pointer-events-none opacity-0' : 'opacity-100'
+              }`}
           >
             {sidePanel}
           </div>
         </div>
       </div>
-
     </section>
   )
 }
