@@ -15,6 +15,8 @@ import {
 } from './utils/boardHelpers.js'
 import { getGameStatus } from './utils/winner.js'
 
+const THEME_STORAGE_KEY = 'gato-ia-theme'
+
 function getParticipants(gameMode, starter) {
   if (gameMode === 'pvp') {
     return starter === 'human'
@@ -261,6 +263,13 @@ function buildAiDecision(board, aiPlayer, difficulty) {
 }
 
 function App() {
+  const [theme, setTheme] = useState(() => {
+    if (typeof window === 'undefined') {
+      return 'dark'
+    }
+
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
+  })
   const [gameMode, setGameMode] = useState('pvc')
   const [starter, setStarter] = useState('human')
   const [difficulty, setDifficulty] = useState('hard')
@@ -278,6 +287,7 @@ function App() {
   const gameStatus = getGameStatus(board)
   const currentPlayer = gameStatus.isTerminal ? null : getNextPlayer(board)
   const previewAnalysis = !isPvP && aiPlayer ? runInference(board, aiPlayer) : null
+  const isLight = theme === 'light'
 
   useEffect(() => {
     if (
@@ -325,6 +335,10 @@ function App() {
       setResultModalDismissed(false)
     }
   }, [gameStatus.isTerminal, board])
+
+  useEffect(() => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+  }, [theme])
 
   function resetGame(nextStarter = starter, options = {}) {
     const preserveStarted = options.preserveStarted ?? gameStarted
@@ -442,14 +456,31 @@ function App() {
     : 'Haz tu movimiento y la IA responderá automáticamente según la dificultad elegida.'
 
   const sidePanel = isPvP ? (
-    <section className="rounded-[2rem] border border-white/10 bg-slate-900/65 p-4 shadow-[0_24px_90px_rgba(0,0,0,0.25)] backdrop-blur xl:p-5">
+    <section
+      className={`ui-fade-up rounded-[2rem] p-4 backdrop-blur xl:p-5 ${
+        isLight
+          ? 'border border-slate-200/80 bg-white/75 shadow-[0_24px_90px_rgba(148,163,184,0.18)]'
+          : 'border border-white/10 bg-slate-900/65 shadow-[0_24px_90px_rgba(0,0,0,0.25)]'
+      }`}
+      style={{ '--enter-delay': '140ms' }}
+    >
       <div className="mb-3">
-        <h2 className="text-xl font-semibold text-white sm:text-2xl">Modo actual</h2>
+        <h2 className={`text-xl font-semibold sm:text-2xl ${isLight ? 'text-slate-900' : 'text-white'}`}>
+          Modo actual
+        </h2>
       </div>
 
-      <div className="rounded-2xl border border-cyan-300/15 bg-cyan-300/8 p-3.5 text-sm leading-6 text-cyan-50 backdrop-blur">
-        <p className="text-xs uppercase tracking-[0.28em] text-cyan-100">Jugador vs Jugador</p>
-        <p className="mt-1.5">
+      <div
+        className={`rounded-2xl border p-3.5 text-sm leading-6 backdrop-blur ${
+          isLight
+            ? 'border-cyan-300/35 bg-cyan-50/90 text-cyan-900'
+            : 'border-cyan-300/15 bg-cyan-300/8 text-cyan-50'
+        }`}
+      >
+        <p className={`text-xs uppercase tracking-[0.28em] ${isLight ? 'text-cyan-700' : 'text-cyan-100'}`}>
+          Jugador vs Jugador
+        </p>
+        <p className={`mt-1.5 ${isLight ? 'text-slate-700' : ''}`}>
           La IA no interviene en este modo. El turno cambia automáticamente entre Jugador 1 y
           Jugador 2.
         </p>
@@ -461,25 +492,23 @@ function App() {
       previewRule={previewAnalysis?.selectedMove ?? null}
       searchLabel={searchLabel}
       compact
+      theme={theme}
     />
   )
 
   return (
-    <main className="min-h-screen w-full bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.22),_transparent_28%),linear-gradient(160deg,_#07111d_0%,_#030712_48%,_#111827_100%)] px-5 py-4 text-white sm:px-6">
+    <main
+      className={`min-h-screen w-full px-5 py-4 sm:px-6 ${
+        isLight
+          ? 'bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.18),_transparent_30%),linear-gradient(160deg,_#f8fafc_0%,_#eef2ff_48%,_#dbeafe_100%)] text-slate-900'
+          : 'bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.22),_transparent_28%),linear-gradient(160deg,_#07111d_0%,_#030712_48%,_#111827_100%)] text-white'
+      }`}
+    >
       <div className="w-full">
         <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
-          <header className="order-1 relative z-10 rounded-[2rem] border border-white/10 bg-slate-900/55 p-4 shadow-[0_20px_90px_rgba(2,6,23,0.35)] backdrop-blur lg:col-start-2 lg:row-start-1">
-            <div className="mt-1 flex flex-col items-center justify-center gap-2 text-center">
-              <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                  Juego del Gato con IA
-                </h1>
-              </div>
-            </div>
-          </header>
-
-          <div className="order-2 lg:col-start-1 lg:row-start-1 lg:row-span-2">
+          <div className="order-2 lg:order-1">
             <ControlPanel
+              theme={theme}
               gameMode={gameMode}
               starter={starter}
               difficulty={difficulty}
@@ -494,8 +523,63 @@ function App() {
             />
           </div>
 
-          <div className="order-3 grid gap-4 lg:col-start-2 lg:row-start-2">
+          <div className="order-1 grid gap-4 lg:order-2">
+            <header
+              className={`ui-fade-down relative z-10 rounded-[2rem] p-4 backdrop-blur ${
+                isLight
+                  ? 'border border-slate-200/80 bg-white/72 shadow-[0_20px_90px_rgba(148,163,184,0.2)]'
+                  : 'border border-white/10 bg-slate-900/55 shadow-[0_20px_90px_rgba(2,6,23,0.35)]'
+              }`}
+              style={{ '--enter-delay': '60ms' }}
+            >
+              <div className="mt-1 flex flex-col items-center justify-center gap-2 text-center">
+                <div className="mt-2 flex justify-center sm:mt-0 sm:absolute sm:right-4 sm:top-1/2 sm:-translate-y-1/2">
+                  <div
+                    className={`inline-flex rounded-full p-1 ${
+                      isLight
+                        ? 'border border-slate-200 bg-slate-100/90'
+                        : 'border border-white/10 bg-slate-950/55'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setTheme('light')}
+                      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${
+                        isLight
+                          ? 'bg-white text-slate-900 shadow-[0_8px_20px_rgba(148,163,184,0.2)]'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      Claro
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTheme('dark')}
+                      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${
+                        !isLight
+                          ? 'bg-slate-800 text-white shadow-[0_8px_20px_rgba(2,6,23,0.22)]'
+                          : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      Oscuro
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <h1
+                    className={`text-2xl font-semibold tracking-tight sm:text-3xl ${
+                      isLight ? 'text-slate-900' : 'text-white'
+                    }`}
+                  >
+                    Juego del Gato con IA
+                  </h1>
+                </div>
+              </div>
+            </header>
+
             <Board
+              theme={theme}
               board={board}
               onCellClick={handleCellClick}
               onStart={handleStartGame}
